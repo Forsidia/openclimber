@@ -1,0 +1,232 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/hud.gd" id="1_hud"]
+[ext_resource type="Shader" path="res://shaders/screen_vignette.gdshader" id="2_vignette"]
+[ext_resource type="Script" path="res://scripts/pause_menu.gd" id="3_pause"]
+
+[sub_resource type="ShaderMaterial" id="Vignette"]
+shader = ExtResource("2_vignette")
+shader_parameter/tint = Color(0.8, 0.03, 0.03, 1)
+shader_parameter/intensity = 0.0
+
+[sub_resource type="StyleBoxEmpty" id="Bar_empty"]
+
+[sub_resource type="StyleBoxFlat" id="Bar_back"]
+bg_color = Color(0.08, 0.09, 0.11, 0.65)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="Bar_trail"]
+bg_color = Color(1, 0.85, 0.7, 0.9)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="Bar_fill"]
+bg_color = Color(0.87, 0.27, 0.27, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="Button_normal"]
+bg_color = Color(0.16, 0.18, 0.22, 0.95)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="Button_hover"]
+bg_color = Color(0.13, 0.55, 0.6, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="Button_focus"]
+bg_color = Color(0, 0, 0, 0)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+draw_center = false
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 1, 1, 0.9)
+
+[node name="HUD" type="CanvasLayer"]
+script = ExtResource("1_hud")
+
+[node name="Vignette" type="ColorRect" parent="."]
+material = SubResource("Vignette")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="HealthTrail" type="ProgressBar" parent="."]
+offset_left = 24.0
+offset_top = 24.0
+offset_right = 304.0
+offset_bottom = 46.0
+mouse_filter = 2
+theme_override_styles/background = SubResource("Bar_back")
+theme_override_styles/fill = SubResource("Bar_trail")
+value = 100.0
+show_percentage = false
+
+[node name="HealthBar" type="ProgressBar" parent="."]
+offset_left = 24.0
+offset_top = 24.0
+offset_right = 304.0
+offset_bottom = 46.0
+mouse_filter = 2
+theme_override_styles/background = SubResource("Bar_empty")
+theme_override_styles/fill = SubResource("Bar_fill")
+value = 100.0
+show_percentage = false
+
+[node name="CoinLabel" type="Label" parent="."]
+offset_left = 24.0
+offset_top = 52.0
+offset_right = 304.0
+offset_bottom = 82.0
+theme_override_colors/font_color = Color(1, 0.87, 0.4, 1)
+theme_override_colors/font_outline_color = Color(0.08, 0.09, 0.11, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 20
+text = "Coins"
+
+[node name="DamagePopup" type="Label" parent="."]
+offset_left = 316.0
+offset_top = 90.0
+offset_right = 436.0
+offset_bottom = 140.0
+theme_override_colors/font_color = Color(1, 0.35, 0.3, 1)
+theme_override_colors/font_outline_color = Color(0.08, 0.02, 0.02, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 34
+text = "-0"
+
+[node name="RopeHint" type="Label" parent="."]
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -64.0
+offset_bottom = -28.0
+theme_override_colors/font_outline_color = Color(0.08, 0.09, 0.11, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 18
+text = "Move: swing     Run + forward / back: climb     Jump: leap off     X / B: let go"
+horizontal_alignment = 1
+
+[node name="GameOver" type="Control" parent="."]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Shade" type="ColorRect" parent="GameOver"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.05, 0.01, 0.02, 0.65)
+
+[node name="Center" type="CenterContainer" parent="GameOver"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Box" type="VBoxContainer" parent="GameOver/Center"]
+theme_override_constants/separation = 16
+
+[node name="Title" type="Label" parent="GameOver/Center/Box"]
+theme_override_colors/font_color = Color(1, 0.4, 0.35, 1)
+theme_override_colors/font_outline_color = Color(0.08, 0.02, 0.02, 1)
+theme_override_constants/outline_size = 10
+theme_override_font_sizes/font_size = 60
+text = "You fell"
+horizontal_alignment = 1
+
+[node name="ContinueButton" type="Button" parent="GameOver/Center/Box"]
+custom_minimum_size = Vector2(340, 54)
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("Button_normal")
+theme_override_styles/hover = SubResource("Button_hover")
+theme_override_styles/pressed = SubResource("Button_hover")
+theme_override_styles/focus = SubResource("Button_focus")
+text = "Continue from checkpoint"
+
+[node name="RestartButton" type="Button" parent="GameOver/Center/Box"]
+custom_minimum_size = Vector2(340, 54)
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("Button_normal")
+theme_override_styles/hover = SubResource("Button_hover")
+theme_override_styles/pressed = SubResource("Button_hover")
+theme_override_styles/focus = SubResource("Button_focus")
+text = "Restart game"
+
+[node name="PauseMenu" type="Control" parent="."]
+process_mode = 3
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("3_pause")
+
+[node name="Shade" type="ColorRect" parent="PauseMenu"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.03, 0.05, 0.08, 0.65)
+
+[node name="Center" type="CenterContainer" parent="PauseMenu"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Box" type="VBoxContainer" parent="PauseMenu/Center"]
+theme_override_constants/separation = 16
+
+[node name="Title" type="Label" parent="PauseMenu/Center/Box"]
+theme_override_colors/font_outline_color = Color(0.08, 0.09, 0.11, 1)
+theme_override_constants/outline_size = 10
+theme_override_font_sizes/font_size = 60
+text = "Paused"
+horizontal_alignment = 1
+
+[node name="ResumeButton" type="Button" parent="PauseMenu/Center/Box"]
+custom_minimum_size = Vector2(340, 54)
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("Button_normal")
+theme_override_styles/hover = SubResource("Button_hover")
+theme_override_styles/pressed = SubResource("Button_hover")
+theme_override_styles/focus = SubResource("Button_focus")
+text = "Resume"
+
+[node name="RestartButton" type="Button" parent="PauseMenu/Center/Box"]
+custom_minimum_size = Vector2(340, 54)
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("Button_normal")
+theme_override_styles/hover = SubResource("Button_hover")
+theme_override_styles/pressed = SubResource("Button_hover")
+theme_override_styles/focus = SubResource("Button_focus")
+text = "Restart game"
+
+[node name="QuitButton" type="Button" parent="PauseMenu/Center/Box"]
+custom_minimum_size = Vector2(340, 54)
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("Button_normal")
+theme_override_styles/hover = SubResource("Button_hover")
+theme_override_styles/pressed = SubResource("Button_hover")
+theme_override_styles/focus = SubResource("Button_focus")
+text = "Quit"

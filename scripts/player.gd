@@ -1,5 +1,11 @@
 extends CharacterBody3D
 
+signal health_changed(health: float)
+signal coins_changed(count: int)
+signal rope_changed(on_rope: bool)
+signal died
+signal respawned
+
 const InputSetup := preload("res://scripts/input_setup.gd")
 
 const WALK_SPEED := 4.5
@@ -33,6 +39,20 @@ const LAND_VOLUME_DB := 6.0
 const HARD_LANDING_VOLUME_DB := 10.0
 const HARD_LANDING_PITCH := 0.75
 const AIR_JUMP_PITCH := 1.25
+# How fast speed carried off a rope can be steered or braked in the air.
+const MOMENTUM_STEERING := 16.0
+
+const MAX_HEALTH := 100.0
+const COIN_HEAL := 10.0
+# Falls are judged by landing speed, as the height of the plain drop that would
+# give it: damage starts above the safe height and kills from full health at
+# the lethal one. Anything that slows the fall, like an air jump, softens it.
+const SAFE_FALL_HEIGHT := 5.0
+const LETHAL_FALL_HEIGHT := 15.0
+# After a damaging landing the player crouches and cannot move for a moment.
+const STAGGER_TIME := 0.45
+# Below this the player has left the level.
+const KILL_HEIGHT := -20.0
 
 var animation_time := 0.0
 var air_jumps_left := MAX_AIR_JUMPS
@@ -40,6 +60,14 @@ var airborne := false
 # Set while flying from a boost pad: the arc is not steered or slowed until
 # the player lands or grabs a wall.
 var launched := false
+# Set after leaving a rope: the speed of the swing carries on until the player
+# lands or grabs something.
+var has_momentum := false
+var health := MAX_HEALTH
+var coins := 0
+var is_dead := false
+var stagger_time := 0.0
+var respawn_transform := Transform3D.IDENTITY
 var camera_yaw := 0.0
 var camera_pitch := CAMERA_DEFAULT_PITCH
 var camera_pan := Vector3.ZERO
@@ -47,6 +75,7 @@ var camera_pan := Vector3.ZERO
 @onready var climb_probe: RayCast3D = $ClimbProbe
 @onready var collision_shape: CollisionShape3D = $CollisionShape3D
 @onready var climbing = $Climbing
+@onready var rope_climbing = $RopeClimbing
 @onready var rig = $VisualRoot
 @onready var camera_pivot: Node3D = $CameraPivot
 @onready var spring_arm: SpringArm3D = $CameraPivot/SpringArm3D
@@ -56,17 +85,32 @@ var camera_pan := Vector3.ZERO
 func _ready() -> void:
 	InputSetup.ensure()
 	climbing.player = self
+	rope_climbing.player = self
+	respawn_transform = global_transform
 	camera_pivot.top_level = true
 	_center_camera()
 
 func _physics_process(delta: float) -> void:
 	animation_time += delta
 	climbing.tick(delta)
+	rope_climbing.tick(delta)
 	_update_camera_look(delta)
+
+	if is_dead:
+		_dead_step(delta)
+		return
+	if global_position.y < KILL_HEIGHT:
+		take_damage(MAX_HEALTH)
+		return
 
 	var move_input := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 
 	var jump_pressed := Input.is_action_just_pressed("jump")
+
+	if stagger_time > 0.0:
+		stagger_time -= delta
+		move_input = Vector2.ZERO
+		jump_pressed = false
 
 	if climbing.is_climbing:
 		# Holding a wall restores the air jump.
@@ -93,12 +137,33 @@ func _physics_process(delta: float) -> void:
 
 	# Movement is relative to the camera; the character turns to face it.
 	var move_direction := Basis.from_euler(Vector3(0.0, camera_yaw, 0.0)) * Vector3(move_input.x, 0.0, move_input.y)
-	# In a boosted flight the character faces where it is going, so it grabs
-	# the wall it is thrown at.
-	_turn_upright_towards(Vector3(velocity.x, 0.0, velocity.z) if launched else move_direction, delta)
+
+	if rope_climbing.is_on_rope():
+		if jump_pressed:
+			rope_climbing.jump_off()
+			_play_jump_sound(1.0)
+			jump_pressed = false
+		elif Input.is_action_just_pressed("climb_drop"):
+			rope_climbing.drop()
+		elif Input.is_action_pressed("run"):
+			# Holding run turns forward and back into climbing up and down.
+			rope_climbing.physics_step(delta, Vector3.ZERO, -move_input.y)
+		else:
+			rope_climbing.physics_step(delta, move_direction, 0.0)
+		if rope_climbing.is_on_rope():
+			_pose_on_rope()
+			return
+		has_momentum = true
+		rope_changed.emit(false)
+
+	# Carried by a boost pad or a swing, the character faces where it is going,
+	# so it grabs the wall it is thrown at.
+	var carried := launched or (has_momentum and move_direction.is_zero_approx())
+	_turn_upright_towards(Vector3(velocity.x, 0.0, velocity.z) if carried else move_direction, delta)
 
 	if is_on_floor():
 		climbing.notify_floor()
+		rope_climbing.notify_floor()
 		air_jumps_left = MAX_AIR_JUMPS
 		if jump_pressed:
 			velocity.y = JUMP_VELOCITY
@@ -112,13 +177,29 @@ func _physics_process(delta: float) -> void:
 		velocity += get_gravity() * gravity_scale * delta
 		if climbing.can_start_climb():
 			launched = false
+			has_momentum = false
 			climbing.grab_surface()
 			rig.pose_for_climb(climbing.get_grips(), animation_time)
 			_sync_camera_follow()
 			return
+		if rope_climbing.try_grab():
+			launched = false
+			has_momentum = false
+			# Holding a rope restores the air jump, like holding a wall.
+			air_jumps_left = MAX_AIR_JUMPS
+			rope_changed.emit(true)
+			_pose_on_rope()
+			return
 
 	var speed := RUN_SPEED if Input.is_action_pressed("run") else WALK_SPEED
-	if not launched:
+	if has_momentum:
+		if not move_direction.is_zero_approx():
+			var carried_speed := Vector2(velocity.x, velocity.z)
+			var wanted := Vector2(move_direction.x, move_direction.z) * maxf(speed, carried_speed.length())
+			carried_speed = carried_speed.move_toward(wanted, MOMENTUM_STEERING * delta)
+			velocity.x = carried_speed.x
+			velocity.z = carried_speed.y
+	elif not launched:
 		if move_direction.length_squared() > 0.0001:
 			velocity.x = move_direction.x * speed
 			velocity.z = move_direction.z * speed
@@ -132,24 +213,97 @@ func _physics_process(delta: float) -> void:
 	if is_on_floor():
 		if airborne:
 			_play_landing_sound(fall_speed)
+			_apply_fall_damage(fall_speed)
 		airborne = false
 		launched = false
-		rig.pose_for_ground(Vector2(velocity.x, velocity.z).length() / WALK_SPEED, animation_time)
+		has_momentum = false
+		if is_dead:
+			rig.pose_for_prone(animation_time)
+		elif stagger_time > 0.0:
+			rig.pose_for_hard_landing(animation_time)
+		else:
+			rig.pose_for_ground(Vector2(velocity.x, velocity.z).length() / WALK_SPEED, animation_time)
 	else:
 		airborne = true
 		rig.pose_for_air(velocity.y, animation_time)
 	_sync_camera_follow()
 
+func _pose_on_rope() -> void:
+	rig.pose_for_climb(rope_climbing.get_grips(), animation_time)
+	_sync_camera_follow()
+
 # Throws the player along an arc that brings the feet to `target` after
-# `flight_time` seconds. Returns false if the player is busy on a wall.
+# `flight_time` seconds. Returns false if the player is dead or busy on a wall
+# or rope.
 func launch_to(target: Vector3, flight_time: float) -> bool:
-	if climbing.is_climbing or climbing.is_mantling:
+	if is_dead or climbing.is_climbing or climbing.is_mantling or rope_climbing.is_on_rope():
 		return false
 
 	var gravity := get_gravity() * GRAVITY_SCALE
 	velocity = (target - global_position) / flight_time - gravity * flight_time * 0.5
 	launched = true
+	has_momentum = false
 	return true
+
+func take_damage(amount: float) -> void:
+	if is_dead:
+		return
+
+	_set_health(health - amount)
+	if health <= 0.0:
+		is_dead = true
+		died.emit()
+
+# Called by checkpoints: respawn here from now on, with health restored.
+func reach_checkpoint(spawn: Transform3D) -> void:
+	if is_dead:
+		return
+	respawn_transform = spawn
+	_set_health(MAX_HEALTH)
+
+func collect_coin() -> void:
+	coins += 1
+	coins_changed.emit(coins)
+	if not is_dead:
+		_set_health(health + COIN_HEAL)
+
+func _set_health(value: float) -> void:
+	health = clampf(value, 0.0, MAX_HEALTH)
+	health_changed.emit(health)
+
+func _apply_fall_damage(fall_speed: float) -> void:
+	if fall_speed <= 0.0:
+		return
+	var height := fall_speed * fall_speed / (2.0 * get_gravity().length() * FALL_GRAVITY_SCALE)
+	if height <= SAFE_FALL_HEIGHT:
+		return
+
+	stagger_time = STAGGER_TIME
+	take_damage(remap(height, SAFE_FALL_HEIGHT, LETHAL_FALL_HEIGHT, 0.0, MAX_HEALTH))
+
+# Lies where it fell until the game over screen calls respawn() or restarts.
+func _dead_step(delta: float) -> void:
+	if global_position.y > KILL_HEIGHT:
+		velocity.x = 0.0
+		velocity.z = 0.0
+		velocity += get_gravity() * FALL_GRAVITY_SCALE * delta
+		move_and_slide()
+	rig.pose_for_prone(animation_time)
+	_sync_camera_follow()
+
+func respawn() -> void:
+	global_transform = respawn_transform
+	velocity = Vector3.ZERO
+	is_dead = false
+	launched = false
+	has_momentum = false
+	airborne = false
+	stagger_time = 0.0
+	climbing.notify_floor()
+	rope_climbing.notify_floor()
+	_set_health(MAX_HEALTH)
+	_center_camera()
+	respawned.emit()
 
 func _play_jump_sound(pitch: float) -> void:
 	jump_sound.pitch_scale = pitch

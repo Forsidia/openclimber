@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/moving_platform.gd" id="1_moving"]
+[ext_resource type="Material" path="res://materials/moving_platform.tres" id="2_material"]
+
+[node name="MovingPlatform" type="AnimatableBody3D"]
+script = ExtResource("1_moving")
+size = Vector3(2.5, 0.4, 2.5)
+material = ExtResource("2_material")

@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/crumbling_platform.gd" id="1_crumbling"]
+[ext_resource type="Material" path="res://materials/crumbling_platform.tres" id="2_material"]
+
+[node name="CrumblingPlatform" type="StaticBody3D"]
+script = ExtResource("1_crumbling")
+size = Vector3(2, 0.4, 2)
+material = ExtResource("2_material")

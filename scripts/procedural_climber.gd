@@ -204,6 +204,38 @@ func pose_for_mantle(time: float) -> void:
 
 	_apply_pose(time)
 
+func pose_for_hard_landing(time: float) -> void:
+	# A deep crouch. The root drops and the feet rise by the same amount in rig
+	# space, so they stay on the ground while the knees fold.
+	var drop := 0.35
+	var lift := drop / scale.y
+	target_root = Vector3(0.0, ROOT_HEIGHT - drop, 0.0)
+	target_rotation = Vector3(-0.2, 0.0, 0.0)
+	target_torso = Vector3(0.0, 1.5, -0.04)
+	_set_joint("Head", Vector3(0.0, 1.96, -0.12))
+
+	for side: float in [-1.0, 1.0]:
+		_set_arm(side, Vector3(0.43, 1.6, -0.04), Vector3(0.58, 1.3, -0.1), Vector3(0.48, 1.0, -0.32), Vector3(0.46, 0.9, -0.4))
+		var ankle := Vector3(0.18, 0.04 + lift, 0.04)
+		_set_leg(side, Vector3(0.15, 0.84, 0.0), Vector3(0.24, 0.68, -0.38), ankle, ankle + Vector3(0.0, -0.075, -0.12))
+
+	_apply_pose(time)
+
+func pose_for_prone(time: float) -> void:
+	# Flat on the ground, face down, arms thrown out past the head. The root
+	# moves back so the body stays centred on the player.
+	target_root = Vector3(0.0, 0.18, 0.85)
+	target_rotation = Vector3(-PI * 0.5, 0.0, 0.0)
+	target_torso = Vector3(0.0, 1.5, 0.0)
+	_set_joint("Head", Vector3(0.0, 1.98, 0.0))
+
+	_set_arm(-1.0, Vector3(0.43, 1.6, 0.0), Vector3(0.74, 1.8, -0.06), Vector3(0.62, 2.13, -0.12), Vector3(0.58, 2.24, -0.13))
+	_set_arm(1.0, Vector3(0.43, 1.6, 0.0), Vector3(0.78, 1.5, -0.06), Vector3(1.0, 1.78, -0.12), Vector3(1.06, 1.88, -0.13))
+	_set_leg(-1.0, Vector3(0.15, 0.84, 0.0), Vector3(0.22, 0.43, -0.06), Vector3(0.26, 0.03, -0.06), Vector3(0.28, -0.08, -0.08))
+	_set_leg(1.0, Vector3(0.15, 0.84, 0.0), Vector3(0.42, 0.53, -0.06), Vector3(0.36, 0.13, -0.06), Vector3(0.37, 0.02, -0.08))
+
+	_apply_pose(time)
+
 func get_joint(name: String) -> Node3D:
 	return joints.get(name)
 

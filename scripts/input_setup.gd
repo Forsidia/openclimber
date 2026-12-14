@@ -18,6 +18,7 @@ static func ensure() -> void:
 	_bind("jump", [KEY_SPACE], [JOY_BUTTON_A])
 	_bind("climb_drop", [KEY_X], [JOY_BUTTON_B])
 	_bind("run", [KEY_SHIFT], [JOY_BUTTON_LEFT_STICK], JOY_AXIS_TRIGGER_RIGHT, 1.0)
+	_bind("pause", [KEY_ESCAPE], [JOY_BUTTON_START])
 	_bind("camera_center", [KEY_C], [JOY_BUTTON_RIGHT_STICK])
 
 static func _bind(action: StringName, keys: Array, buttons: Array, axis: int = -1, axis_value: float = 0.0) -> void:

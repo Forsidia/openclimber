@@ -1,48 +1,53 @@
 [gd_scene format=3 uid="uid://c8xbq06auec1t"]
 
-[ext_resource type="Script" path="res://scripts/player.gd" id="1_q4r2l"]
-[ext_resource type="Script" path="res://scripts/climbing.gd" id="2_m12l1"]
-[ext_resource type="Script" path="res://scripts/procedural_climber.gd" id="3_h3a8g"]
-
-[ext_resource type="AudioStream" path="res://sounds/jump.ogg" id="4_jump"]
-[ext_resource type="AudioStream" path="res://sounds/land.ogg" id="5_land"]
+[ext_resource type="Script" uid="uid://vab1huyn8mir" path="res://scripts/player.gd" id="1_q4r2l"]
+[ext_resource type="Script" uid="uid://cuuhy8kixf8ie" path="res://scripts/climbing.gd" id="2_m12l1"]
+[ext_resource type="Script" uid="uid://nnai3gw8323k" path="res://scripts/procedural_climber.gd" id="3_h3a8g"]
+[ext_resource type="AudioStream" uid="uid://bra2yr600grpf" path="res://sounds/jump.ogg" id="4_jump"]
+[ext_resource type="AudioStream" uid="uid://x4inkq51r3d6" path="res://sounds/land.ogg" id="5_land"]
+[ext_resource type="PackedScene" path="res://scenes/hud.tscn" id="6_hud"]
+[ext_resource type="Script" path="res://scripts/rope_climbing.gd" id="7_rope"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_6to8w"]
 radius = 0.3
 height = 1.85
 
-[node name="Player" type="CharacterBody3D"]
+[node name="Player" type="CharacterBody3D" unique_id=158488335]
 script = ExtResource("1_q4r2l")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
-position = Vector3(0, 0.925, 0)
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=495226836]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.925, 0)
 shape = SubResource("CapsuleShape3D_6to8w")
 
-[node name="VisualRoot" type="Node3D" parent="."]
-scale = Vector3(0.8, 0.8, 0.8)
+[node name="VisualRoot" type="Node3D" parent="." unique_id=772486894]
+transform = Transform3D(0.8, 0, 0, 0, 0.8, 0, 0, 0, 0.8, 0, 0, 0)
 script = ExtResource("3_h3a8g")
 
-[node name="Climbing" type="Node" parent="."]
+[node name="Climbing" type="Node" parent="." unique_id=2133813889]
 script = ExtResource("2_m12l1")
 
-[node name="ClimbProbe" type="RayCast3D" parent="."]
-position = Vector3(0, 1.55, 0)
+[node name="RopeClimbing" type="Node" parent="."]
+script = ExtResource("7_rope")
+
+[node name="ClimbProbe" type="RayCast3D" parent="." unique_id=1015874580]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.55, 0)
 target_position = Vector3(0, 0, -1.1)
-enabled = true
 
-[node name="CameraPivot" type="Node3D" parent="."]
-position = Vector3(0, 1.4, 0)
+[node name="CameraPivot" type="Node3D" parent="." unique_id=2147024984]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
 
-[node name="SpringArm3D" type="SpringArm3D" parent="CameraPivot"]
+[node name="SpringArm3D" type="SpringArm3D" parent="CameraPivot" unique_id=737928716]
 spring_length = 6.5
 
-[node name="Camera3D" type="Camera3D" parent="CameraPivot/SpringArm3D"]
+[node name="Camera3D" type="Camera3D" parent="CameraPivot/SpringArm3D" unique_id=1436076290]
 current = true
 
-[node name="JumpSound" type="AudioStreamPlayer" parent="."]
+[node name="JumpSound" type="AudioStreamPlayer" parent="." unique_id=815963038]
 stream = ExtResource("4_jump")
 volume_db = -8.0
 
-[node name="LandSound" type="AudioStreamPlayer" parent="."]
+[node name="LandSound" type="AudioStreamPlayer" parent="." unique_id=918458249]
 stream = ExtResource("5_land")
 volume_db = 6.0
+
+[node name="HUD" parent="." unique_id=551001401 instance=ExtResource("6_hud")]
