@@ -1,34 +1,34 @@
-[gd_scene load_steps=5 format=3 uid="uid://bqs1hiqk256uw"]
+[gd_scene format=3 uid="uid://bqs1hiqk256uw"]
 
 [ext_resource type="PackedScene" uid="uid://cfrxlkv7bpoug" path="res://models/building1.blend" id="1_hf5q7"]
 
 [sub_resource type="ConcavePolygonShape3D" id="ConcavePolygonShape3D_mfqgo"]
 data = PackedVector3Array(-1, -1, 1, -1, 1, -1, -1, 1, 1, -1, -1, 1, -1, -1, -1, -1, 1, -1, -1, -1, -1, 1, 1, -1, -1, 1, -1, -1, -1, -1, 1, -1, -1, 1, 1, -1, 1, -1, -1, 1, 1, 1, 1, 1, -1, 1, -1, -1, 1, -1, 1, 1, 1, 1, 1, -1, 1, -1, 1, 1, 1, 1, 1, 1, -1, 1, -1, -1, 1, -1, 1, 1, -1, -1, -1, 1, -1, 1, 1, -1, -1, -1, -1, -1, -1, -1, 1, 1, -1, 1, -1.1, 1.1, -1.1, 1.1, 1.1, -1.1, 0, 2.1, 0, 1.1, 1, 1.1, 1.1, 1.1, -1.1, 1.1, 1, -1.1, 1.1, 1, 1.1, 1.1, 1.1, 1.1, 1.1, 1.1, -1.1, -1.1, 1, -1.1, -1.1, 1.1, 1.1, -1.1, 1, 1.1, -1.1, 1, -1.1, -1.1, 1.1, -1.1, -1.1, 1.1, 1.1, -1.1, 1, 1.1, 1.1, 1.1, 1.1, 1.1, 1, 1.1, -1.1, 1, 1.1, -1.1, 1.1, 1.1, 1.1, 1.1, 1.1, 1.1, 1, -1.1, -1.1, 1.1, -1.1, -1.1, 1, -1.1, 1.1, 1, -1.1, 1.1, 1.1, -1.1, -1.1, 1.1, -1.1, -1.1, 1, 1.1, -1, 1, -1, -1.1, 1, -1.1, -1.1, 1, 1.1, -1, 1, 1, -1, 1, -1, -1.1, 1, -1.1, 1, 1, -1, 1.1, 1, -1.1, -1.1, 1, -1.1, -1, 1, -1, 1, 1, -1, 1.1, 1, -1.1, 1, 1, 1, 1.1, 1, 1.1, 1.1, 1, -1.1, 1, 1, -1, 1, 1, 1, 1.1, 1, 1.1, -1, 1, 1, -1.1, 1, 1.1, 1.1, 1, 1.1, 1, 1, 1, -1, 1, 1, 1.1, 1.1, 1.1, 0, 2.1, 0, 1.1, 1.1, -1.1, -1.1, 1.1, 1.1, -1.1, 1.1, -1.1, 0, 2.1, 0, 1.1, 1.1, 1.1, -1.1, 1.1, 1.1, 0, 2.1, 0)
 
-[sub_resource type="ConcavePolygonShape3D" id="ConcavePolygonShape3D_ecr28"]
-data = PackedVector3Array(-1, -1, 1, -1, 1, -1, -1, 1, 1, -1, -1, 1, -1, -1, -1, -1, 1, -1, -1, -1, -1, 1, 1, -1, -1, 1, -1, -1, -1, -1, 1, -1, -1, 1, 1, -1, 1, -1, -1, 1, 1, 1, 1, 1, -1, 1, -1, -1, 1, -1, 1, 1, 1, 1, 1, -1, 1, -1, 1, 1, 1, 1, 1, 1, -1, 1, -1, -1, 1, -1, 1, 1, -1, -1, -1, 1, -1, 1, 1, -1, -1, -1, -1, -1, -1, -1, 1, 1, -1, 1, 1, 1, -1, -1, 1, 1, -1, 1, -1, 1, 1, -1, 1, 1, 1, -1, 1, 1)
-
 [sub_resource type="ConcavePolygonShape3D" id="ConcavePolygonShape3D_j5sgk"]
 data = PackedVector3Array(-1, -1, 1, -1, 1, -1, -1, 1, 1, -1, -1, 1, -1, -1, -1, -1, 1, -1, -1, -1, -1, 1, 1, -1, -1, 1, -1, -1, -1, -1, 1, -1, -1, 1, 1, -1, 1, -1, -1, 1, 1, 1, 1, 1, -1, 1, -1, -1, 1, -1, 1, 1, 1, 1, 1, -1, 1, -1, 1, 1, 1, 1, 1, 1, -1, 1, -1, -1, 1, -1, 1, 1, -1, -1, -1, 1, -1, 1, 1, -1, -1, -1, -1, -1, -1, -1, 1, 1, -1, 1, 1, 1, -1, -1, 1, 1, -1, 1, -1, 1, 1, -1, 1, 1, 1, -1, 1, 1)
 
-[node name="building1" type="Node3D"]
+[sub_resource type="ConcavePolygonShape3D" id="ConcavePolygonShape3D_ecr28"]
+data = PackedVector3Array(-1, -1, 1, -1, 1, -1, -1, 1, 1, -1, -1, 1, -1, -1, -1, -1, 1, -1, -1, -1, -1, 1, 1, -1, -1, 1, -1, -1, -1, -1, 1, -1, -1, 1, 1, -1, 1, -1, -1, 1, 1, 1, 1, 1, -1, 1, -1, -1, 1, -1, 1, 1, 1, 1, 1, -1, 1, -1, 1, 1, 1, 1, 1, 1, -1, 1, -1, -1, 1, -1, 1, 1, -1, -1, -1, 1, -1, 1, 1, -1, -1, -1, -1, -1, -1, -1, 1, 1, -1, 1, 1, 1, -1, -1, 1, 1, -1, 1, -1, 1, 1, -1, 1, 1, 1, -1, 1, 1)
+
+[node name="building1" type="Node3D" unique_id=635007305]
 transform = Transform3D(0.0251848, 0, 2.99989, 0, 3, 0, -2.99989, 0, 0.0251848, 0, 0, 6.40412)
 
-[node name="building1" parent="." instance=ExtResource("1_hf5q7")]
+[node name="building1_Cube_001#StaticBody3D" type="StaticBody3D" parent="." unique_id=1396113233]
 
-[node name="StaticBody3D" type="StaticBody3D" parent="building1/Cube" index="0"]
+[node name="building1" parent="." unique_id=761184310 instance=ExtResource("1_hf5q7")]
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="building1/Cube/StaticBody3D"]
+[node name="StaticBody3D" type="StaticBody3D" parent="building1/Cube" parent_id_path=PackedInt32Array(761184310, 783968136) index="0" unique_id=1664076475]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="building1/Cube/StaticBody3D" unique_id=1392403672]
 shape = SubResource("ConcavePolygonShape3D_mfqgo")
 
-[node name="StaticBody3D" type="StaticBody3D" parent="building1/Cube_001" index="0"]
+[node name="StaticBody3D" type="StaticBody3D" parent="building1/Cube_002" parent_id_path=PackedInt32Array(761184310, 1959383460) index="0" unique_id=313909473]
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="building1/Cube_001/StaticBody3D"]
-shape = SubResource("ConcavePolygonShape3D_ecr28")
-
-[node name="StaticBody3D" type="StaticBody3D" parent="building1/Cube_002" index="0"]
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="building1/Cube_002/StaticBody3D"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="building1/Cube_002/StaticBody3D" unique_id=2037806845]
 shape = SubResource("ConcavePolygonShape3D_j5sgk")
+
+[node name="building1_Cube_001_StaticBody3D#CollisionShape3D" type="CollisionShape3D" parent="." unique_id=450824962]
+shape = SubResource("ConcavePolygonShape3D_ecr28")
 
 [editable path="building1"]

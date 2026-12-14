@@ -1,8 +1,9 @@
-[gd_resource type="ShaderMaterial" format=3]
+[gd_resource type="ShaderMaterial" format=3 uid="uid://bygejp4rw5dpa"]
 
-[ext_resource type="Shader" path="res://shaders/surface_grid.gdshader" id="1"]
+[ext_resource type="Shader" uid="uid://dhhbmrtyetkcg" path="res://shaders/surface_grid.gdshader" id="1"]
 
 [resource]
+render_priority = 0
 shader = ExtResource("1")
 shader_parameter/base_color = Color(0.74, 0.72, 0.68, 1)
 shader_parameter/alt_color = Color(0.71, 0.69, 0.65, 1)
