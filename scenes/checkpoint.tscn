@@ -1,0 +1,67 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/checkpoint.gd" id="1_checkpoint"]
+[ext_resource type="AudioStream" path="res://sounds/chime.ogg" id="2_chime"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_base"]
+albedo_color = Color(0.35, 0.38, 0.4, 1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_lit"]
+albedo_color = Color(0.2, 0.9, 0.45, 1)
+emission_enabled = true
+emission = Color(0.15, 0.9, 0.4, 1)
+emission_energy_multiplier = 1.2
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_beam"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(0.3, 1, 0.5, 0.15)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_base"]
+top_radius = 0.8
+bottom_radius = 0.8
+height = 0.06
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_lit"]
+top_radius = 0.6
+bottom_radius = 0.6
+height = 0.04
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_beam"]
+top_radius = 0.6
+bottom_radius = 0.6
+height = 3.0
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_touch"]
+radius = 0.8
+height = 1.0
+
+[node name="Checkpoint" type="Area3D" groups=["checkpoint"]]
+script = ExtResource("1_checkpoint")
+
+[node name="Base" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.03, 0)
+mesh = SubResource("CylinderMesh_base")
+surface_material_override/0 = SubResource("StandardMaterial3D_base")
+
+[node name="Lit" type="Node3D" parent="."]
+
+[node name="Disc" type="MeshInstance3D" parent="Lit"]
+position = Vector3(0, 0.06, 0)
+mesh = SubResource("CylinderMesh_lit")
+surface_material_override/0 = SubResource("StandardMaterial3D_lit")
+
+[node name="Beam" type="MeshInstance3D" parent="Lit"]
+position = Vector3(0, 1.55, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_beam")
+surface_material_override/0 = SubResource("StandardMaterial3D_beam")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.5, 0)
+shape = SubResource("CylinderShape3D_touch")
+
+[node name="ChimeSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("2_chime")
+volume_db = -8.0
+pitch_scale = 0.8

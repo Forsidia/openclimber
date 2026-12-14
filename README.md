@@ -21,6 +21,7 @@ What sets OpenClimber apart is that **the character has no animations at all**. 
 
 - **Climbing** — each hand and foot grips its own fixed point on the surface. Moving sends one limb at a time to a new hold, and the body is pulled after the planted limbs by a spring rather than being moved directly. Elbows and knees are solved to fit wherever the hands and feet are holding.
 - **Hanging** — where there is nothing under the feet they come off, the arms straighten, and the character hangs and shimmies on the hands alone.
+- **Ropes** — the hands are a pendulum on the taut rope, the body hangs below them, and climbing is hand over hand.
 - **Walking and running** — one gait phase drives the legs, with stride, knee lift, lean and cadence scaling with speed.
 - **Jumping** — the pose follows vertical velocity, reaching up while rising and bracing while falling.
 
@@ -49,15 +50,22 @@ Done:
 - [x] Keyboard (WASD / arrows) and gamepad controls, with camera-relative movement
 - [x] Visual pass — re-proportioned character, materials, sky, lighting and fog
 - [x] Obstacle course and a mountain with panels, ledges and a narrow strip to climb
+- [x] Ropes to swing on, climb and leap from
+- [x] Moving and crumbling platforms, boost pads, checkpoints and coins
+- [x] Health, fall damage, damage overlays, and a game over screen
+- [x] Pause menu
+- [x] A sky route and a rope course that mix platforming with climbing
 
 Remaining:
 - [ ] Play-test and tune the grip climbing (speed, body spring, hand placement on narrow strips)
+- [ ] Play-test and tune the ropes, fall damage and the new routes
 - [ ] Moving between surfaces that meet at an angle, such as around a corner
 - [ ] Overhangs and ceilings
 
 Dev logs:
 - [Dev log 1 — procedural character and generic surfaces](docs/v2.1/v2.1-dev-log.md)
 - [Dev log 2 — grip climbing, look pass, and a course to climb](docs/v2.1/v2.1-dev-log-2.md)
+- [Dev log 3 — ropes, platforming, and fall damage](docs/v2.1/v2.1-dev-log-3.md)
 
 ### v2.2 — Ladders (**Planned**)
 - Realistic ladder climbing and transitions
@@ -85,7 +93,7 @@ Traditional animation-based solutions scale poorly for this project’s scope, s
 
 ## Installation
 
-1. Download **Godot 4.7** or newer from the official website:  
+1. Download **Godot 4.8** or newer from the official website:  
    https://godotengine.org/download/
 2. Open the project by selecting `project.godot` in Godot.
 
@@ -100,9 +108,26 @@ Traditional animation-based solutions scale poorly for this project’s scope, s
 | Let go of a wall | `X` | B |
 | Run | `Shift` | Right trigger or left stick click |
 | Look around | Right mouse drag, wheel to zoom | Right stick |
+| Climb up / down a rope | `Shift` + forward / back | Right trigger + left stick |
 | Recenter camera | `C` | Right stick click |
+| Pause | `Esc` | Start |
 
 Jump towards a climbable panel to grab it. Each hand and foot then holds its own point on the surface: moving sends one limb at a time to a new hold and the body is pulled after them. Where there is nothing under the feet, such as on a ledge, the character hangs from the hands and can shimmy along. Climbing up past the top edge pulls the character onto the wall if there is room to stand.
+
+---
+
+## Platforming and Ropes
+
+- **Moving platforms** (blue) — shuttle back and forth and carry you along.
+- **Crumbling platforms** (amber) — shake when stood on, drop away, and return a few seconds later.
+- **Ropes** — jump into one to grab it. Moving swings, holding run climbs, and jumping off keeps the speed of the swing.
+- **Boost pads** — throw you along an arc towards their target.
+- **Checkpoints** — light up green, restore full health, and become the respawn point.
+- **Coins** — counted on the HUD; each one heals a little.
+
+The sky route to the left of the start strings these together with climbable walls as another way up to the goal tower. The rope course to the right goes up one rope, across two more, and onto a boost pad to the mountain.
+
+**Fall damage** depends on how fast you land. Drops of up to about 5 m are safe; past that the damage grows, and a 15 m drop is fatal from full health. Grabbing a wall or a rope, or a well-timed air jump, breaks a fall. At zero health the character goes down, and you can continue from the last checkpoint or restart the game.
 
 ---
 
@@ -112,6 +137,8 @@ Third-party assets, all released under [CC0](https://creativecommons.org/publicd
 
 - `models/flag.glb`, `sounds/jump.ogg`, `sounds/land.ogg`, `sounds/chime.ogg` (the kit's `coin.ogg`) — from [Kenney's Starter Kit 3D Platformer](https://github.com/KenneyNL/Starter-Kit-3D-Platformer)
 - `sounds/ambient_park.ogg` — a loop mixed from the wind and birds recordings in [Park ambiences](https://opengameart.org/content/park-ambiences) by Thimras
+
+`sounds/ting.ogg` was synthesized for this project.
 
 ---
 

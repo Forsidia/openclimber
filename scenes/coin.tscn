@@ -1,0 +1,30 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/coin.gd" id="1_coin"]
+[ext_resource type="Material" path="res://materials/goal.tres" id="2_gold"]
+[ext_resource type="AudioStream" path="res://sounds/ting.ogg" id="3_ting"]
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_coin"]
+top_radius = 0.28
+bottom_radius = 0.28
+height = 0.07
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_touch"]
+radius = 0.5
+
+[node name="Coin" type="Area3D" groups=["coin"]]
+script = ExtResource("1_coin")
+
+[node name="Model" type="Node3D" parent="."]
+
+[node name="Mesh" type="MeshInstance3D" parent="Model"]
+rotation = Vector3(1.5708, 0, 0)
+mesh = SubResource("CylinderMesh_coin")
+surface_material_override/0 = ExtResource("2_gold")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("SphereShape3D_touch")
+
+[node name="PickupSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("3_ting")
+volume_db = -8.0

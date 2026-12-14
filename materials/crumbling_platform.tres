@@ -1,0 +1,15 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/surface_grid.gdshader" id="1"]
+
+[resource]
+shader = ExtResource("1")
+shader_parameter/base_color = Color(0.85, 0.62, 0.25, 1)
+shader_parameter/alt_color = Color(0.8, 0.57, 0.22, 1)
+shader_parameter/line_color = Color(0.45, 0.28, 0.08, 1)
+shader_parameter/dot_color = Color(0.2, 0.2, 0.2, 1)
+shader_parameter/cell_size = 1.0
+shader_parameter/line_width = 0.03
+shader_parameter/dot_spacing = 0.0
+shader_parameter/dot_radius = 0.03
+shader_parameter/surface_roughness = 0.95
